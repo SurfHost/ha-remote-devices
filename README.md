@@ -34,7 +34,7 @@ Set it up, pick your device type, pick the matching emitter (the integration fil
 
 ## Requirements
 
-- Home Assistant **2026.5** or later
+- Home Assistant **2026.8** or later
 - An IR or RF emitter integration (e.g., [Broadlink IR/RF Emitter](https://github.com/SurfHost/ha-broadlink-emitter), ESPHome IR/RF proxy)
 
 ## Installation

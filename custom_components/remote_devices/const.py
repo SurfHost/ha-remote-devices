@@ -6,6 +6,8 @@ CONF_EMITTER_ENTITY_ID = "emitter_entity_id"
 CONF_DEVICE_TYPE = "device_type"
 CONF_DEVICE_NAME = "device_name"
 CONF_ATTACH_TO_DEVICE = "attach_to_device"
+# hass.data key: the resolved target device of an attach entry
+ATTACH_DEVICE = "attach_device"
 
 DEVICE_TYPE_NEC_TV = "nec_tv"
 DEVICE_TYPE_SAMSUNG_TV = "samsung_tv"

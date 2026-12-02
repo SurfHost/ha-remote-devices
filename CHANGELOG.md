@@ -5,6 +5,19 @@ All notable changes to the Remote Devices integration will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-02
+
+### Fixed
+- **Attaching no longer makes this integration an owner of the target device.** Setup added the config entry to the device chosen under "attach to device", and Home Assistant 2026.12 warns that this stops working in 2027.8, because a device now belongs to a single config entry. Since 2026.8 it also went wrong quietly: the entities were described by the target's identifiers, so Home Assistant created a second device with the same name, owned by this integration, and put the buttons on that copy instead of on the real device. The buttons and the fan now point at the target device itself, the way Home Assistant's own helpers do, and the target stays with its own integration.
+- **Existing installations are cleaned up on the next start.** A copy of the target device owned by this integration, whether made by the registry split in Home Assistant 2026.8 or by the duplicate described above, is removed after its entities are moved to the real device. The entity ids and their history stay. If the stored device id is that of a device split by 2026.8, it is replaced by the id of the target's own device.
+- A target device that no longer exists no longer makes setup fail. It is logged and no entities are added.
+
+### Changed
+- Requires Home Assistant 2026.8 or later, the release in which a device got a single config entry.
+
+### Added
+- Tests for attaching, reloading, removing and the migration (`tests/`). They need `pytest-homeassistant-custom-component` and are not run by CI.
+
 ## [0.15.1] - 2026-11-24
 
 ### Changed

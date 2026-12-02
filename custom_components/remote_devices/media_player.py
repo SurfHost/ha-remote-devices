@@ -134,7 +134,7 @@ class IRMediaPlayer(MediaPlayerEntity):
         config_entry: ConfigEntry,
         emitter_entity_id: str,
         command_factory: object,
-        device_info: DeviceInfo,
+        device_info: DeviceInfo | None,
         power_on_command: str = "power",
         power_off_command: str = "power",
         name: str = "TV",

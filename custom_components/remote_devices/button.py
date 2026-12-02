@@ -20,6 +20,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     AMINO_STB_BROADLINK_CODES,
+    ATTACH_DEVICE,
     AUDIOENGINE_A5_COMMANDS,
     CONF_ATTACH_TO_DEVICE,
     CONF_DEVICE_NAME,
@@ -140,14 +141,13 @@ async def async_setup_entry(
         CONF_DEVICE_NAME, DEVICE_TYPES.get(device_type, "Remote Device")
     )
 
-    attach_device_id = config_entry.data.get(CONF_ATTACH_TO_DEVICE)
-    if attach_device_id:
-        dev_reg = dr.async_get(hass)
-        dev_entry = dev_reg.async_get(attach_device_id)
-        if dev_entry:
-            device_info = DeviceInfo(identifiers=dev_entry.identifiers)
-        else:
-            _LOGGER.error("Target device %s not found", attach_device_id)
+    # Attach mode: no device info, the entities point at the target device
+    # through device_entry, so this entry never becomes one of its owners.
+    device_entry: dr.DeviceEntry | None = None
+    device_info: DeviceInfo | None = None
+    if config_entry.data.get(CONF_ATTACH_TO_DEVICE):
+        device_entry = hass.data[DOMAIN][config_entry.entry_id].get(ATTACH_DEVICE)
+        if device_entry is None:
             return
     else:
         device_info = DeviceInfo(
@@ -281,6 +281,9 @@ async def async_setup_entry(
                 )
             )
 
+    if device_entry is not None:
+        for entity in entities:
+            entity.device_entry = device_entry
     async_add_entities(entities)
 
 
@@ -295,7 +298,7 @@ class _RemoteButtonBase(ButtonEntity):
         emitter_entity_id: str,
         command_name: str,
         command_factory: Callable[[], Any],
-        device_info: DeviceInfo,
+        device_info: DeviceInfo | None,
     ) -> None:
         """Initialize the remote button."""
         self._emitter_entity_id = emitter_entity_id

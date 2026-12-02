@@ -16,9 +16,9 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
 
-from .const import CONF_ATTACH_TO_DEVICE, DOMAIN
+from .attach import async_release_owned_devices, async_resolve_attach_device
+from .const import ATTACH_DEVICE, CONF_ATTACH_TO_DEVICE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,13 +34,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = {}
 
-    # Register config entry with the target device so HA knows we own entities there
-    attach_device_id = entry.data.get(CONF_ATTACH_TO_DEVICE)
-    if attach_device_id:
-        dev_reg = dr.async_get(hass)
-        dev_reg.async_update_device(
-            attach_device_id, add_config_entry_id=entry.entry_id
-        )
+    # Attach mode: the entities sit on a device of another integration, which
+    # keeps that device. This entry is never added to it as an owner.
+    if entry.data.get(CONF_ATTACH_TO_DEVICE):
+        target = async_resolve_attach_device(hass, entry)
+        if target is None:
+            _LOGGER.error(
+                "Target device %s of %s not found",
+                entry.data[CONF_ATTACH_TO_DEVICE],
+                entry.title,
+            )
+        else:
+            if target.id != entry.data[CONF_ATTACH_TO_DEVICE]:
+                hass.config_entries.async_update_entry(
+                    entry, data={**entry.data, CONF_ATTACH_TO_DEVICE: target.id}
+                )
+            async_release_owned_devices(hass, entry, target)
+            hass.data[DOMAIN][entry.entry_id][ATTACH_DEVICE] = target
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
